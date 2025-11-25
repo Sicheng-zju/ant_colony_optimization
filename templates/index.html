@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ant Colony Optimization Visualizer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body>
+    <div class="layout">
+        <section class="sidebar">
+            <div class="header">
+                <h1 id="title">蚁群算法可视化</h1>
+                <select id="langSwitch" class="lang-switch">
+                    <option value="zh">中文</option>
+                    <option value="en">English</option>
+                </select>
+            </div>
+            
+            <div class="section">
+                <h2 id="citySetupTitle">城市设置</h2>
+                <div class="status" id="cityStatus">请在画布上点击设置城市位置</div>
+                <div class="button-group">
+                    <button type="button" id="clearCities" class="btn-secondary">清除所有城市</button>
+                </div>
+            </div>
+
+            <form id="controls">
+                <h2 id="paramTitle">算法参数</h2>
+                <label>
+                    <span id="labelAnts" class="tooltip">蚂蚁数量 ℹ️
+                        <span class="tooltiptext" id="tooltipAnts">每次迭代中同时搜索路径的蚂蚁数量。数量越多，搜索越全面，但计算时间越长。推荐：20-50</span>
+                    </span>
+                    <input type="number" name="numAnts" min="1" max="120" value="40" required />
+                </label>
+                <label>
+                    <span id="labelIterations" class="tooltip">迭代次数 ℹ️
+                        <span class="tooltiptext" id="tooltipIterations">算法运行的总轮数。迭代次数越多，解的质量可能越好，但也会增加运行时间。推荐：50-100</span>
+                    </span>
+                    <input type="number" name="numIterations" min="1" max="400" value="80" required />
+                </label>
+                <label>
+                    <span id="labelAlpha" class="tooltip">Alpha (信息素影响) ℹ️
+                        <span class="tooltiptext" id="tooltipAlpha">信息素在路径选择中的重要程度。值越大，蚂蚁越倾向于选择信息素浓度高的路径。推荐：0.5-2.0</span>
+                    </span>
+                    <input type="number" name="alpha" min="0" max="10" step="0.1" value="1.0" required />
+                </label>
+                <label>
+                    <span id="labelBeta" class="tooltip">Beta (距离影响) ℹ️
+                        <span class="tooltiptext" id="tooltipBeta">启发式信息（距离的倒数）在路径选择中的重要程度。值越大，蚂蚁越倾向于选择距离短的路径。推荐：2.0-5.0</span>
+                    </span>
+                    <input type="number" name="beta" min="0" max="10" step="0.1" value="5.0" required />
+                </label>
+                <label>
+                    <span id="labelEvaporation" class="tooltip">挥发率 ℹ️
+                        <span class="tooltiptext" id="tooltipEvaporation">每次迭代后信息素的衰减比例。值越大，旧信息素消失越快，算法探索性越强。推荐：0.3-0.7</span>
+                    </span>
+                    <input type="number" name="evaporation" min="0.01" max="0.99" step="0.01" value="0.5" required />
+                </label>
+                <button type="submit" id="runBtn">开始运行</button>
+            </form>
+
+            <div class="section">
+                <h2 id="controlTitle">播放控制</h2>
+                <div class="iteration-tools">
+                    <button type="button" id="playToggle" disabled>播放</button>
+                    <button type="button" id="stopBtn" disabled>停止</button>
+                </div>
+                <label>
+                    <span id="labelSpeed" class="tooltip">播放速度 ℹ️
+                        <span class="tooltiptext" id="tooltipSpeed">控制迭代历史回放的速度</span>
+                    </span>
+                    <select id="speedControl" disabled>
+                        <option value="2000">慢速</option>
+                        <option value="1000">较慢</option>
+                        <option value="500" selected>正常</option>
+                        <option value="250">较快</option>
+                        <option value="125">快速</option>
+                    </select>
+                </label>
+                <label>
+                    <span id="labelIteration">迭代进度</span>
+                    <input type="range" id="iterationSlider" min="0" max="0" value="0" disabled />
+                    <span id="iterationLabel">-</span>
+                </label>
+            </div>
+
+            <div class="section">
+                <h2 id="statusTitle">状态信息</h2>
+                <div class="status" id="status">空闲</div>
+                <div class="metrics" id="metrics"></div>
+            </div>
+        </section>
+        
+        <section class="main">
+            <canvas id="visCanvas" width="1000" height="700"></canvas>
+            <div class="legend" id="legend">
+                <h3 id="legendTitle">图例</h3>
+                <div class="legend-item">
+                    <div class="legend-circle" style="background: rgba(100, 200, 255, 0.6);"></div>
+                    <span id="legendPheromone">信息素浓度（粒子云越密浓度越高）</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-line" style="background: rgba(230, 111, 81, 0.5); height: 2px;"></div>
+                    <span id="legendAntPaths">蚂蚁探索路径</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-circle" style="background: #f4a261;"></div>
+                    <span id="legendCities">城市节点</span>
+                </div>
+            </div>
+        </section>
+    </div>
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>
